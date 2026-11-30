@@ -1,0 +1,1 @@
+ALTER TABLE public.shopping_items ADD COLUMN IF NOT EXISTS price text NOT NULL DEFAULT '';

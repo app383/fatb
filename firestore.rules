@@ -1,0 +1,114 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    // Helper functions
+    function isValidId(id) {
+      return id is string && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+    function isSignedIn() {
+      return request.auth != null;
+    }
+    function isOwner(userId) {
+      return isSignedIn() && request.auth.uid == userId;
+    }
+    function incoming() {
+      return request.resource.data;
+    }
+    function existing() {
+      return resource.data;
+    }
+
+    // Validation helpers
+    function isValidUser(data) {
+      return data.keys().hasAll(['uid', 'email', 'spaceId']) &&
+             data.keys().hasOnly(['uid', 'email', 'name', 'spaceId', 'createdAt']) &&
+             data.uid is string && data.uid.size() <= 128 &&
+             data.email is string && data.email.size() <= 256 &&
+             data.spaceId is string && data.spaceId.size() <= 128;
+    }
+
+    function isValidJournalEntry(data) {
+      return data.keys().hasAll(['id', 'userId', 'date']) &&
+             data.keys().hasOnly(['id', 'userId', 'date', 'hydration', 'weight', 'mood', 'symptoms', 'bp', 'notes', 'createdAt']) &&
+             data.id is string && data.id.size() <= 128 &&
+             data.userId is string && data.userId == request.auth.uid &&
+             data.date is string && data.date.size() <= 32;
+    }
+
+    function isValidExpense(data) {
+      return data.keys().hasAll(['id', 'userId', 'amount', 'category']) &&
+             data.keys().hasOnly(['id', 'userId', 'category', 'amount', 'date', 'merchant', 'notes', 'createdAt']) &&
+             data.id is string && data.id.size() <= 128 &&
+             data.userId is string && data.userId == request.auth.uid &&
+             data.category is string && data.category.size() <= 64 &&
+             data.amount is number && data.amount >= 0 && data.amount <= 1000000;
+    }
+
+    function isValidWalletCard(data) {
+      return data.keys().hasAll(['id', 'userId', 'cardType']) &&
+             data.keys().hasOnly(['id', 'userId', 'cardType', 'cardNumber', 'provider', 'holderName', 'expiryDate', 'notes', 'createdAt']) &&
+             data.id is string && data.id.size() <= 128 &&
+             data.userId is string && data.userId == request.auth.uid &&
+             data.cardType is string && data.cardType.size() <= 64;
+    }
+
+    function isValidNote(data) {
+      return data.keys().hasAll(['id', 'userId', 'title']) &&
+             data.keys().hasOnly(['id', 'userId', 'category', 'title', 'content', 'pinned', 'createdAt']) &&
+             data.id is string && data.id.size() <= 128 &&
+             data.userId is string && data.userId == request.auth.uid &&
+             data.title is string && data.title.size() <= 256;
+    }
+
+    // Default deny catch-all
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    // Users collection
+    match /users/{userId} {
+      allow get: if isOwner(userId);
+      allow list: if isOwner(userId);
+      allow create: if isSignedIn() && isValidId(userId) && isOwner(userId) && isValidUser(incoming());
+      allow update: if isSignedIn() && isOwner(userId) && isValidUser(incoming()) && incoming().uid == existing().uid;
+      allow delete: if isOwner(userId);
+    }
+
+    // Journal entries collection
+    match /journal_entries/{entryId} {
+      allow get: if isSignedIn() && resource.data.userId == request.auth.uid;
+      allow list: if isSignedIn() && resource.data.userId == request.auth.uid;
+      allow create: if isSignedIn() && isValidId(entryId) && isValidJournalEntry(incoming());
+      allow update: if isSignedIn() && resource.data.userId == request.auth.uid && isValidJournalEntry(incoming()) && incoming().userId == existing().userId;
+      allow delete: if isSignedIn() && resource.data.userId == request.auth.uid;
+    }
+
+    // Expenses collection
+    match /expenses/{expenseId} {
+      allow get: if isSignedIn() && resource.data.userId == request.auth.uid;
+      allow list: if isSignedIn() && resource.data.userId == request.auth.uid;
+      allow create: if isSignedIn() && isValidId(expenseId) && isValidExpense(incoming());
+      allow update: if isSignedIn() && resource.data.userId == request.auth.uid && isValidExpense(incoming()) && incoming().userId == existing().userId;
+      allow delete: if isSignedIn() && resource.data.userId == request.auth.uid;
+    }
+
+    // Wallet cards collection
+    match /wallet_cards/{cardId} {
+      allow get: if isSignedIn() && resource.data.userId == request.auth.uid;
+      allow list: if isSignedIn() && resource.data.userId == request.auth.uid;
+      allow create: if isSignedIn() && isValidId(cardId) && isValidWalletCard(incoming());
+      allow update: if isSignedIn() && resource.data.userId == request.auth.uid && isValidWalletCard(incoming()) && incoming().userId == existing().userId;
+      allow delete: if isSignedIn() && resource.data.userId == request.auth.uid;
+    }
+
+    // Notes collection
+    match /notes/{noteId} {
+      allow get: if isSignedIn() && resource.data.userId == request.auth.uid;
+      allow list: if isSignedIn() && resource.data.userId == request.auth.uid;
+      allow create: if isSignedIn() && isValidId(noteId) && isValidNote(incoming());
+      allow update: if isSignedIn() && resource.data.userId == request.auth.uid && isValidNote(incoming()) && incoming().userId == existing().userId;
+      allow delete: if isSignedIn() && resource.data.userId == request.auth.uid;
+    }
+  }
+}

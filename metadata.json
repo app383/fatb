@@ -1,0 +1,6 @@
+{
+  "name": "Maman & Bébé",
+  "description": "Comprehensive luxury maternity, baby tracker, contractions timer, kick counter, milestones, feeding & sleep logs, and wellness assistant with 10 soft aesthetic palettes.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

@@ -1,0 +1,2 @@
+GRANT UPDATE ON public.medication_checkmarks TO authenticated;
+CREATE POLICY "space rows update" ON public.medication_checkmarks FOR UPDATE TO authenticated USING (user_id = (select public.current_space_owner())) WITH CHECK (user_id = (select public.current_space_owner()));

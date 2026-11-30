@@ -1,0 +1,105 @@
+{
+  "entities": {
+    "User": {
+      "title": "User Profile",
+      "description": "User profile and household settings",
+      "type": "object",
+      "properties": {
+        "uid": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "email": { "type": "string", "format": "email", "maxLength": 256 },
+        "name": { "type": "string", "maxLength": 128 },
+        "spaceId": { "type": "string", "maxLength": 128 },
+        "createdAt": { "type": "string" }
+      },
+      "required": ["uid", "email", "spaceId"]
+    },
+    "JournalEntry": {
+      "title": "Journal Entry",
+      "description": "Daily pregnancy health and symptom entry",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "userId": { "type": "string", "maxLength": 128 },
+        "date": { "type": "string", "maxLength": 32 },
+        "hydration": { "type": "number", "minimum": 0, "maximum": 20 },
+        "weight": { "type": "number", "minimum": 20, "maximum": 300 },
+        "mood": { "type": "string", "maxLength": 64 },
+        "symptoms": { "type": "array", "maxItems": 20 },
+        "bp": { "type": "string", "maxLength": 32 },
+        "notes": { "type": "string", "maxLength": 2000 },
+        "createdAt": { "type": "string" }
+      },
+      "required": ["id", "userId", "date"]
+    },
+    "Expense": {
+      "title": "Expense",
+      "description": "Medical and baby expense item",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "userId": { "type": "string", "maxLength": 128 },
+        "category": { "type": "string", "maxLength": 64 },
+        "amount": { "type": "number", "minimum": 0, "maximum": 1000000 },
+        "date": { "type": "string", "maxLength": 32 },
+        "merchant": { "type": "string", "maxLength": 128 },
+        "notes": { "type": "string", "maxLength": 1000 },
+        "createdAt": { "type": "string" }
+      },
+      "required": ["id", "userId", "amount", "category"]
+    },
+    "WalletCard": {
+      "title": "Wallet Card",
+      "description": "Digital insurance or identity card",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "userId": { "type": "string", "maxLength": 128 },
+        "cardType": { "type": "string", "maxLength": 64 },
+        "cardNumber": { "type": "string", "maxLength": 128 },
+        "provider": { "type": "string", "maxLength": 128 },
+        "holderName": { "type": "string", "maxLength": 128 },
+        "expiryDate": { "type": "string", "maxLength": 32 },
+        "notes": { "type": "string", "maxLength": 1000 },
+        "createdAt": { "type": "string" }
+      },
+      "required": ["id", "userId", "cardType"]
+    },
+    "Note": {
+      "title": "Note",
+      "description": "Notebook entry, doctor question, or shopping item",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "userId": { "type": "string", "maxLength": 128 },
+        "category": { "type": "string", "maxLength": 64 },
+        "title": { "type": "string", "maxLength": 256 },
+        "content": { "type": "string", "maxLength": 5000 },
+        "pinned": { "type": "boolean" },
+        "createdAt": { "type": "string" }
+      },
+      "required": ["id", "userId", "title"]
+    }
+  },
+  "firestore": {
+    "/users/{userId}": {
+      "schema": "User",
+      "description": "User profile documents"
+    },
+    "/journal_entries/{entryId}": {
+      "schema": "JournalEntry",
+      "description": "Daily journal entries"
+    },
+    "/expenses/{expenseId}": {
+      "schema": "Expense",
+      "description": "Expenses and bills"
+    },
+    "/wallet_cards/{cardId}": {
+      "schema": "WalletCard",
+      "description": "Digital wallet cards"
+    },
+    "/notes/{noteId}": {
+      "schema": "Note",
+      "description": "User notes and lists"
+    }
+  }
+}
